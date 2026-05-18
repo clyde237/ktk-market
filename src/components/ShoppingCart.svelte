@@ -51,6 +51,10 @@
     onClose();
   }
 
+  function onOverlayClick(event) {
+    if (event.target === event.currentTarget) closeCart();
+  }
+
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
       closeCart();
@@ -60,7 +64,7 @@
 
 <div
   class="absolute inset-0 z-50 flex max-h-screen w-full justify-end overflow-hidden bg-black/50"
-  onclick={closeCart}
+  onclick={onOverlayClick}
   onkeydown={handleKeyDown}
   role="dialog"
   aria-label="Shopping Cart"

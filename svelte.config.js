@@ -1,6 +1,6 @@
-import adapter from '@sveltejs/adapter-vercel';
+// svelte.config.js
+import adapter from '@sveltejs/adapter-auto';
 
-/** @type {import('@sveltejs/kit').Config} */
 const config = {
   kit: {
     adapter: adapter(),
@@ -8,7 +8,7 @@ const config = {
       $components: 'src/components',
       $utils: 'src/utils'
     }
-  },  
+  },
 };
 
 export default config;

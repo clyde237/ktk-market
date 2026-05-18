@@ -1,17 +1,17 @@
 <script>
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import Icons from '$components/Icons.svelte';
   import { cartQuantity } from '../store';
   import SearchBar from '$components/SearchBar.svelte';
 
-  let currentRoute = $derived($page.url.pathname);
+  let currentRoute = $derived(page.url.pathname);
 
   let showMenu = $state(false);
 
   /**
    * @type {{ openCart: () => void }}
    */
-  let {openCart}  = $props();
+  let { openCart } = $props();
 
   let tabs = [
     { name: 'All', path: '/search' },
@@ -20,9 +20,8 @@
   ];
   function onOpenCart() {
     showMenu = false;
-    openCart()
+    openCart();
   }
-
 </script>
 
 <nav class="flex items-center border-b border-zinc-700 p-4 lg:px-6">
@@ -93,7 +92,9 @@
         <div class="flex w-full items-center justify-between">
           <button
             aria-label="Close menu"
-            onclick={closeCart}
+            onclick={() => {
+              showMenu = false;
+            }}
             class="cursor-pointer"
           >
             <Icons strokeColor="#fff" type="close" />

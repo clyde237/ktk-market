@@ -4,7 +4,6 @@
   import Footer from '$components/Footer.svelte';
   import ShoppingCart from '$components/ShoppingCart.svelte';
   import { getCartItems } from '../store';
-  import { onMount } from 'svelte';
   import { createCart } from '$utils/shopify';
   /** @type {{children?: import('svelte').Snippet}} */
   let { children } = $props();
@@ -16,27 +15,33 @@
   let showCart = $state(false);
   let loading = $state(false);
 
-  onMount(async () => {
-    if (typeof window !== 'undefined') {
+  $effect(() => {
+    if (typeof window === 'undefined') return;
+
+    void (async () => {
       cartId = JSON.parse(localStorage.getItem('cartId'));
       cartCreatedAt = JSON.parse(localStorage.getItem('cartCreatedAt'));
       checkoutUrl = JSON.parse(localStorage.getItem('cartUrl'));
 
-      let currentDate = Date.now();
-      let difference = currentDate - cartCreatedAt;
-      let totalDays = Math.ceil(difference / (1000 * 3600 * 24));
-      let cartIdExpired = totalDays > 6;
+      const currentDate = Date.now();
+      const difference = currentDate - cartCreatedAt;
+      const totalDays = Math.ceil(difference / (1000 * 3600 * 24));
+      const cartIdExpired = totalDays > 6;
+
       if (cartId === 'undefined' || cartId === 'null' || cartIdExpired) {
         await callCreateCart();
       }
       await loadCart();
-      document.addEventListener('keydown', (e) => {
-        let keyCode = e.keyCode;
-        if (keyCode === 27) {
-          showCart = false;
-        }
-      });
-    }
+    })();
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') showCart = false;
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
   });
 
   async function callCreateCart() {
@@ -70,32 +75,26 @@
     loading = false;
   }
 
-  async function addToCart(event) {
-    await fetch('/cart.json', {
-      method: 'PATCH',
-      body: JSON.stringify({ cartId: cartId, variantId: event.detail.body })
-    });
-    // Wait for the API to finish before updating cart items
-    await loadCart();
-    loading = false;
-  }
+  async function addToCart(variantId) {
+  await fetch('/cart.json', {
+    method: 'PATCH',
+    body: JSON.stringify({ cartId, variantId })
+  });
+  await loadCart();
+  loading = false;
+}
 
-  async function removeProduct(event) {
-    if (typeof window !== 'undefined') {
-      cartId = JSON.parse(localStorage.getItem('cartId'));
-    }
-    await fetch('/cart.json', {
-      method: 'PUT',
-      body: JSON.stringify({
-        cartId,
-        lineId: event.detail.body.lineId,
-        quantity: event.detail.body.quantity,
-        variantId: event.detail.body.variantId
-      })
-    });
-    await loadCart();
-    loading = false;
+  async function removeProduct(variantId, quantity, lineId) {
+  if (typeof window !== 'undefined') {
+    cartId = JSON.parse(localStorage.getItem('cartId'));
   }
+  await fetch('/cart.json', {
+    method: 'PUT',
+    body: JSON.stringify({ cartId, lineId, quantity, variantId })
+  });
+  await loadCart();
+  loading = false;
+}
 </script>
 
 <main class={`${showCart ? 'h-screen' : 'min-h-screen'} text-white overflow-hidden`}>
@@ -103,24 +102,8 @@
     <ShoppingCart
       items={cartItems}
       onClose={hideCart}
-      onRemoveProduct={(variantId, quantity, lineId) => 
-        removeProduct({
-          detail: {
-            body: {
-              variantId,
-              quantity,
-              lineId
-            }
-          }
-        })
-      }
-      onAddProduct={(variantId) => 
-        addToCart({
-          detail: {
-            body: variantId
-          }
-        })
-      }
+      onRemoveProduct={removeProduct}
+      onAddProduct={addToCart}
       onCheckout={getCheckoutUrl}
       bind:loading
     />

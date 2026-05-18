@@ -1,5 +1,5 @@
 <script>
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
 
   /** @type {import('svelte').Snippet} */
   const { children } = $props();
@@ -15,7 +15,7 @@
           data-testid="category-link"
           class="whitespace-nowrap hover:underline focus:underline"
           href="/search"
-          aria-current={$page.url.pathname === '/search' ? 'page' : undefined}
+          aria-current={page.url.pathname === '/search' ? 'page' : undefined}
         >All</a
         >
       </li>
@@ -25,7 +25,7 @@
           data-testid="category-link"
           class="whitespace-nowrap hover:underline focus:underline"
           href="/search/featured"
-          aria-current={$page.url.pathname === '/search/featured' ? 'page' : undefined}
+          aria-current={page.url.pathname === '/search/featured' ? 'page' : undefined}
         >Featured</a
         >
       </li>
@@ -35,7 +35,7 @@
           data-testid="category-link"
           class="whitespace-nowrap hover:underline focus:underline"
           href="/search/clothes"
-          aria-current={$page.url.pathname === '/search/clothes' ? 'page' : undefined}
+          aria-current={page.url.pathname === '/search/clothes' ? 'page' : undefined}
         >Apparel</a
         >
       </li>
